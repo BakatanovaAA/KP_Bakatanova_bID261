@@ -12,6 +12,7 @@
 #include <math.h>
 
 #define N_MAX 100 /* мак число строк в таблице */
+#define WIDTH 60 /* ширина графика в символах */
 
 /* тип указателя на функцию */
 typedef int (*TFun)(double x, double a, double b, double *py);
@@ -21,6 +22,9 @@ int func_y(double x, double a, double b, double *py);
 int func_v(double x, double a, double b, double *pv);
 int func_tabl(TFun f, double xn, double xk, double h, int type,
 	double a, double b, double *px, double *pres, int *pok);
+int func_minmax(double *pres, int *pok, int n, double *pmin, double *pmax);
+int func_col(double y, double ymin, double ymax);
+
 /* главная функция, выводит меню, вводит данные и выводит результаты */
 int main(void) {
 	double a, b;                       /* параметры функции Y */
@@ -33,7 +37,11 @@ int main(void) {
 	int n;                             /* число точек в таблице */
 	int choice;                        /* выбранный пункт меню */
 	int i;
-	
+	double ymin, ymax;                 /* наименьшее и наибольшее значение графика */
+	int fn;                            /* какую фун-ю рисовать */
+	int col, j;                        /* номер столбца звёздочки и счётчик для пробелов */
+	int k;                             /* число точек в одз */
+
 
 	setlocale(LC_ALL, "RUS");
 	setlocale(LC_NUMERIC, "C");
@@ -102,6 +110,35 @@ int main(void) {
 			}
 			break;
 		case 5:                        /* график */
+			printf("Какую функцию рисовать?\n");
+			printf("1. Y\n");
+			printf("2. V\n");
+			printf("Ваш выбор: ");
+			scanf("%d", &fn);
+			printf("Введите xn, xk и шаг h: ");
+			scanf(" %lf %lf %lf", &xn, &xk, &h);
+			if (fn == 1)
+				n = func_tabl(func_y, xn, xk, h, 4, a, b,
+					mas_x, mas_res, mas_ok);
+			else 
+				n = func_tabl(func_v, xn, xk, h, 4, a, b,
+				mas_x, mas_res, mas_ok);
+			k = func_minmax(mas_res, mas_ok, n, &ymin, &ymax);
+			if (k == 0) {
+				printf("Нет точек для графика\n");
+			} else {
+				for (i = 0; i < n; i++) {
+					printf("%8.3lf |", mas_x[i]);
+					if (mas_ok[i] == 0) {
+						printf("вне ОДЗ\n");
+						continue;
+					}
+					col = func_col(mas_res[i], ymin, ymax);
+					for (j = 0; j < col; j++)
+						printf(" ");
+					printf("*\n");
+				}
+			}
 			break;
 		case 6:                        /* выход */
 			printf("Работа завершена\n");
@@ -180,4 +217,31 @@ int func_tabl(TFun f, double xn, double xk, double h, int type,
 	}
 	return n;
 }
+
+int func_minmax(double *pres, int *pok, int n, double *pmin, double *pmax) {
+	int k = 0; /* хорошие точки */
+	int i = 0; /* счётчик для цикла */
+	for (i = 0; i < n; i++) {
+		if (pok[i] == 0)
+			continue;
+		if (k == 0) {
+			*pmin = pres[i];
+			*pmax = pres[i];
+		} else {
+			if (pres[i] < *pmin)
+				*pmin = pres[i];
+			if (pres[i] > *pmax)
+				*pmax = pres[i];
+		}
+		k++;
+	}
+	return k;
+}
+
+int func_col(double y, double ymin, double ymax) {
+	if (ymax == ymin)
+		return 0;
+	return (int)((y - ymin) / (ymax - ymin) * (WIDTH - 1));
+}
+
 	
