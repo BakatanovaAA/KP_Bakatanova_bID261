@@ -1,0 +1,183 @@
+﻿/*
+* Автор: Бакатанова Алла Вячеславовна бИД-261
+* Основы программирования и алгоритмизация
+* Тема КП:"Разработка программы анализа функций"
+* Вариант 1
+* Программа считает значения двух функций Y и V
+*/
+
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <locale.h>
+#include <math.h>
+
+#define N_MAX 100 /* мак число строк в таблице */
+
+/* тип указателя на функцию */
+typedef int (*TFun)(double x, double a, double b, double *py);
+
+/* прототипы функций */
+int func_y(double x, double a, double b, double *py);
+int func_v(double x, double a, double b, double *pv);
+int func_tabl(TFun f, double xn, double xk, double h, int type,
+	double a, double b, double *px, double *pres, int *pok);
+/* главная функция, выводит меню, вводит данные и выводит результаты */
+int main(void) {
+	double a, b;                       /* параметры функции Y */
+	double x, res;                     /* аргумент и результат для пунктов 1-2 */
+	double xn, xk, h;                  /* начало, конец интервала и шаг */
+	int type;                          /* вид интервала 1-4 */
+	double mas_x[N_MAX];               /* иксы таблицы */
+	double mas_res[N_MAX];             /* значения функции */
+	int mas_ok[N_MAX];                 /* 1 - посчитано, 0 - вне ОДЗ */
+	int n;                             /* число точек в таблице */
+	int choice;                        /* выбранный пункт меню */
+	int i;
+	
+
+	setlocale(LC_ALL, "RUS");
+	setlocale(LC_NUMERIC, "C");
+	printf("Введите два параметра a и b функции Y: ");
+	scanf("%lf %lf", &a, &b);
+	do {
+		printf("\nМЕНЮ\n");
+		printf("1. Значение Y(х)\n");
+		printf("2. Значение V(x)\n");
+		printf("3. Таблица Y(x)\n");
+		printf("4. Таблица V(x)\n");
+		printf("5. График\n");
+		printf("6. Выход\n");
+		printf("Ваш выбор:");
+		scanf("%d", &choice);
+		switch (choice) {
+		case 1:                        /* Y в точке */
+			printf("Введите x: ");
+			scanf(" %lf", &x);
+			if (func_y(x, a, b, &res) == 1) {
+				printf("Y(%.4lf) = %.4lf\n", x, res);
+			} else {
+				printf("x = %.4lf не входит в ОДЗ\n", x);
+			}
+			break;
+		case 2:                        /* V в точке */
+			printf("Введите x: ");
+			scanf("%lf", &x);
+			func_v(x, a, b, &res);
+			printf("V(%.4lf) = %.4lf\n", x, res);
+			break;
+		case 3:                        /* таблица Y */
+			printf("Введите xn, xk и шаг h: ");
+			scanf(" %lf %lf %lf", &xn, &xk, &h);
+			printf("Вид интервала: 1 - (xn, xk), 2 - [xn, xk), ");
+			printf("3 - (xn, xk], 4 - [xn, xk]: ");
+			scanf("%d", &type);
+			n = func_tabl(func_y, xn, xk, h, type, a, b,
+				mas_x, mas_res, mas_ok);
+			if (n == 0) {
+				printf("Нет точек: проверьте интервал и шаг\n");
+			} else {
+				printf(" |    x     |    Y(x)   | \n");
+				for (i = 0; i < n; i++) {
+					if (mas_ok[i] == 1)
+						printf(" | %8.3lf | %11.4lf | \n", mas_x[i], mas_res[i]);
+					else
+						printf(" | %8.3lf | %11s | \n", mas_x[i], "вне ОДЗ");
+				}
+			}
+			break;
+		case 4:                        /* таблица V */
+			printf("Введите xn, xk и шаг h: ");
+			scanf(" %lf %lf %lf", &xn, &xk, &h);
+			printf("Вид интервала: 1 - (xn, xk), 2 - [xn, xk),");
+			printf("3 - (xn, xk], 4 - [xn, xk]: ");
+			scanf("%d", &type);
+			n = func_tabl(func_v, xn, xk, h, type, a, b,
+				mas_x, mas_res, mas_ok);
+			if (n == 0) {
+				printf("Нет точек: проверьте интервал и шаг\n");
+			} else {
+				printf(" | x | V(x) | \n");
+				for (i = 0; i < n; i++)
+					printf(" | %8.3lf | %11.4lf | \n", mas_x[i], mas_res[i]);
+			}
+			break;
+		case 5:                        /* график */
+			break;
+		case 6:                        /* выход */
+			printf("Работа завершена\n");
+			break;
+		default:
+			printf("Нет такого пункта\n");
+			break;
+		}
+	} while (choice != 6);
+	return 0;
+}
+/* вычисляет Y(x) по формуле заданной для варианта
+* x, a, b - аргумент и параметры
+* py - это адрес для полученного результата
+* возвращает 1, если х входит в ОДЗ; 0, если нет
+*/
+
+int func_y(double x, double a, double b, double *py) {
+	if (x == 0 || fabs(x) == 0.5)
+		return 0;
+	else {
+		*py = (a - exp(b*x)) / log(fabs(2*x));
+		return 1;
+	}
+}
+
+/*
+ * вычисляет кусочную функцию V(x):
+ *   1 + sqrt|cos x|, если x > 1
+ *   x + 1,           если -0.5 <= x <= 1
+ *   1 - x^2,         если x < -0.5
+ * x - аргумент, pv - адрес для результата
+ * a, b не используются, нужны для совпадения с типом TFun
+ * возвращает 1: V определена при любом x
+ */
+int func_v(double x, double a, double b, double *pv) {
+	if (x > 1) {
+		*pv = 1 + sqrt(fabs(cos(x)));
+	}
+	else if (x >= -0.5 && x <= 1) {
+		*pv = x + 1;
+	}
+	else {
+		*pv = 1 - x * x;
+	}
+	return 1;
+
+}
+
+/*
+ * заполняет таблицу значений функции f на интервале от xn до xk с шагом h
+ * type - вид интервала: 1 (xn,xk), 2 [xn,xk), 3 (xn,xk], 4 [xn,xk]
+ * a, b - параметры функции; 
+ * px, pres, pok - массивы иксов, значений и признаков ОДЗ
+ * возвращает количество посчитанных точек
+ */
+int func_tabl(TFun f, double xn, double xk, double h, int type,
+	double a, double b, double* px, double* pres, int* pok) {
+	int n = 0; /* число посчитанных точек */
+	double x; /* текущий аргумент */
+	double x_end; /* граница, до которой идёт цикл */
+	if (h <= 0)
+		return 0;
+	x = xn;
+	if (type == 1 || type == 3)
+		x = xn + h;
+	if (type == 3 || type == 4)
+		x_end = xk + h / 2;
+	else
+		x_end = xk - h / 2;
+	while (x < x_end && n < N_MAX) {
+		px[n] = x;
+		pok[n] = f(x, a, b, &pres[n]);
+		n++;
+		x = x + h;
+	}
+	return n;
+}
+	
