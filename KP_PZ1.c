@@ -28,6 +28,7 @@ int func_minmax(double *pres, int *pok, int n, double *pmin, double *pmax);
 int func_col(double y, double ymin, double ymax);
 void func_set(TFun f, double a, double b, double *px, int n, double *pres, int *pok);
 double func_rand(double xmin, double xmax);
+int func_prod(double *pres, int *pok, int n, double *pprod);
 
 /* главная функция, выводит меню, вводит данные и выводит результаты */
 int main(void) {
@@ -38,18 +39,28 @@ int main(void) {
 	double mas_x[N_MAX];               /* иксы таблицы */
 	double mas_res[N_MAX];             /* значения функции */
 	int mas_ok[N_MAX];                 /* 1 - посчитано, 0 - вне ОДЗ */
-	int n;                             /* число точек в таблице */
+	int n = 0;                         /* число точек в таблице */
 	int choice;                        /* выбранный пункт меню */
 	int i;
 	double ymin, ymax;                 /* наименьшее и наибольшее значение графика */
 	int fn;                            /* какую фун-ю рисовать */
 	int col, j;                        /* номер столбца звёздочки и счётчик для пробелов */
 	int k;                             /* число точек в одз */
+	double prod;                       /* произведение для пункта 9*/
+
 
 
 	setlocale(LC_ALL, "RUS");
 	setlocale(LC_NUMERIC, "C");
 	srand(time(NULL));
+	printf(" ***************************************************\n");
+	printf(" *                                                 *\n");
+	printf(" * Курсовой проект по дисциплине ОПиА              *\n");
+	printf(" * Разработка программы анализа функций            *\n");
+	printf(" * Вариант 1                                       *\n");
+	printf(" * Выполнила: Бакатанова А.В., бИД-261           *\n");
+	printf(" *                                                 *\n");
+	printf(" ***************************************************\n\n");
 	printf("Дробные числа вводите через точку, например: 0.5 \n");
 	printf("Введите два параметра a и b функции Y: ");
 	scanf("%lf %lf", &a, &b);
@@ -63,8 +74,9 @@ int main(void) {
 		printf("6. Набор значений x\n");
 		printf("7. 10 значений с шагом\n");
 		printf("8. Случайные x\n");
-		printf("9. Выход\n");
-		printf("Ваш выбор:");
+		printf("9. Произведение значений с чётными номерами\n");
+		printf("10. Выход\n");
+		printf("Ваш выбор: ");
 		scanf("%d", &choice);
 		switch (choice) {
 		case 1:                        /* Y в точке */
@@ -106,14 +118,14 @@ int main(void) {
 			printf("Введите xn, xk и шаг h: ");
 			scanf(" %lf %lf %lf", &xn, &xk, &h);
 			printf("Вид интервала: 1 - (xn, xk), 2 - [xn, xk),");
-			printf("3 - (xn, xk], 4 - [xn, xk]: ");
+			printf(" 3 - (xn, xk], 4 - [xn, xk]: ");
 			scanf("%d", &type);
 			n = func_tabl(func_v, xn, xk, h, type, a, b,
 				mas_x, mas_res, mas_ok);
 			if (n == 0) {
 				printf("Нет точек: проверьте интервал и шаг\n");
 			} else {
-				printf(" | x | V(x) | \n");
+				printf(" |    x     |      V(x)   | \n");
 				for (i = 0; i < n; i++)
 					printf(" | %8.3lf | %11.4lf | \n", mas_x[i], mas_res[i]);
 			}
@@ -233,15 +245,22 @@ int main(void) {
 				}
 			}
 				break;
-
-		case 9:                        /* выход */
+		case 9:                         /* произведение значений с чётными номерами */
+			printf("Перемножаются значения с номерами 2, 4, 6...\n");
+			k = func_prod(mas_res, mas_ok, n, &prod);
+			if (k == 0)
+				printf("Нет значений: сначала постройте таблицу (п. 3, 4, 6, 7, 8)\n");
+			else
+				printf("Произведение = %.4lf, количество значений: %d\n", prod, k);
+			break;
+		case 10:                        /* выход */
 			printf("Работа завершена\n");
 			break;
 		default:
 			printf("Нет такого пункта\n");
 			break;
 		}
-	} while (choice != 9);
+	} while (choice != 10);
 	return 0;
 }
 /* вычисляет Y(x) по формуле заданной для варианта
@@ -349,6 +368,11 @@ int func_col(double y, double ymin, double ymax) {
 	return (int)((y - ymin) / (ymax - ymin) * (WIDTH - 1));
 }
 
+/*
+ * считает функцию f для каждого x из готового набора
+ * px - массив иксов, n - их количество
+ * pres, pok - массивы для значений и признаков ОДЗ
+ */
 void func_set(TFun f, double a, double b, double *px, int n, double *pres, int *pok) {
 	int i;
 	for (i = 0; i < n; i++) {
@@ -356,6 +380,30 @@ void func_set(TFun f, double a, double b, double *px, int n, double *pres, int *
 	}
 }
 
+/*
+ * возвращает случайное число на интервале от xmin до xmax
+ */
 double func_rand(double xmin, double xmax) {
 	return xmin + (xmax - xmin) * rand() / RAND_MAX;
+}
+
+/*
+ * перемножает значения функции с чётными номерами (2, 4, 6...)
+ * номера считаются с 1, в масиве это индексы 1, 3, 5...
+ * пропускает точки вне ОДЗ
+ * pprod - адрес для произведения
+ * возвращает число перемноженных элементов
+ */
+int func_prod(double *pres, int *pok, int n, double *pprod) {
+	int k = 0;
+	int i;
+	*pprod = 1;
+	for (i = 1; i < n; i += 2) {
+		if (pok[i] == 0)
+			continue;
+		else 
+			*pprod = *pprod * pres[i];
+		k++;
+	}
+	return k;
 }
