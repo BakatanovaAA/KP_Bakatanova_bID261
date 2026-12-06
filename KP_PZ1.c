@@ -24,6 +24,7 @@ int func_tabl(TFun f, double xn, double xk, double h, int type,
 	double a, double b, double *px, double *pres, int *pok);
 int func_minmax(double *pres, int *pok, int n, double *pmin, double *pmax);
 int func_col(double y, double ymin, double ymax);
+void func_set(TFun f, double a, double b, double *px, int n, double *pres, int *pok);
 
 /* главная функция, выводит меню, вводит данные и выводит результаты */
 int main(void) {
@@ -45,6 +46,7 @@ int main(void) {
 
 	setlocale(LC_ALL, "RUS");
 	setlocale(LC_NUMERIC, "C");
+	printf("Дробные числа вводите через точку, например: 0.5 \n");
 	printf("Введите два параметра a и b функции Y: ");
 	scanf("%lf %lf", &a, &b);
 	do {
@@ -54,7 +56,10 @@ int main(void) {
 		printf("3. Таблица Y(x)\n");
 		printf("4. Таблица V(x)\n");
 		printf("5. График\n");
-		printf("6. Выход\n");
+		printf("6. Набор значений x\n");
+		printf("7. 10 значений с шагом\n");
+		printf("8. Случайные x\n");
+		printf("9. Выход\n");
 		printf("Ваш выбор:");
 		scanf("%d", &choice);
 		switch (choice) {
@@ -140,14 +145,42 @@ int main(void) {
 				}
 			}
 			break;
-		case 6:                        /* выход */
+		case 6:                        /* набор значений x */
+			printf("Какую функцию считать?\n");
+			printf("1. Y\n");
+			printf("2. V\n");
+			printf("Ваш выбор: ");
+			scanf("%d", &fn);
+			printf("Сколько будет x? ");
+			scanf("%d", &n);
+			if (n < 1 || n > N_MAX) {
+				printf("Неверное количество\n");
+			} else {
+				for (i = 0; i < n; i++) {
+					printf("x%d = ", i + 1);
+					scanf("%lf", &mas_x[i]);
+				}
+				if (fn == 1)
+					func_set(func_y, a, b, mas_x, n, mas_res, mas_ok);
+				else 
+					func_set(func_v, a, b, mas_x, n, mas_res, mas_ok);
+				printf(" |    x     |    f(x)   | \n");
+				for (i = 0; i < n; i++) {
+					if (mas_ok[i] == 1)
+						printf(" | %8.3lf | %11.4lf | \n", mas_x[i], mas_res[i]);
+					else
+						printf(" | %8.3lf | %11s | \n", mas_x[i], "вне ОДЗ");
+				}
+			}
+			break;
+		case 9:                        /* выход */
 			printf("Работа завершена\n");
 			break;
 		default:
 			printf("Нет такого пункта\n");
 			break;
 		}
-	} while (choice != 6);
+	} while (choice != 9);
 	return 0;
 }
 /* вычисляет Y(x) по формуле заданной для варианта
@@ -255,4 +288,11 @@ int func_col(double y, double ymin, double ymax) {
 	return (int)((y - ymin) / (ymax - ymin) * (WIDTH - 1));
 }
 
-	
+void func_set(TFun f, double a, double b, double *px, int n, double *pres, int *pok) {
+	int i;
+	for (i = 0; i < n; i++) {
+		pok[i] = f(px[i], a, b, &pres[i]);
+	}
+}
+
+	 
