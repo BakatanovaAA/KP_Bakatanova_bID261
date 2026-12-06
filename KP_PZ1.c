@@ -173,6 +173,34 @@ int main(void) {
 				}
 			}
 			break;
+		case 7:                        /* 10 значений с шагом */
+			printf("Какую функцию считать?\n");
+			printf("1. Y\n");
+			printf("2. V\n");
+			printf("Ваш выбор: ");
+			scanf("%d", &fn);
+			printf("Введите начало xn и шаг h: ");
+			scanf("%lf %lf", &xn, &h);
+			xk = xn + 9 * h;
+			if (fn == 1)
+				n = func_tabl(func_y, xn, xk, h, 4, a, b,
+					mas_x, mas_res, mas_ok);
+			else
+				n = func_tabl(func_v, xn, xk, h, 4, a, b,
+					mas_x, mas_res, mas_ok);
+			if (n == 0) {
+				printf("Неверный шаг\n");
+			} else {
+				printf(" |    x     |    f(x)   | \n");
+				for (i = 0; i < n; i++) {
+					if (mas_ok[i] == 1)
+						printf(" | %8.3lf | %11.4lf | \n", mas_x[i], mas_res[i]);
+					else
+						printf(" | %8.3lf | %11s | \n", mas_x[i], "вне ОДЗ");
+				}
+			}
+			break;
+
 		case 9:                        /* выход */
 			printf("Работа завершена\n");
 			break;
