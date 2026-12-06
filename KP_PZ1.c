@@ -218,6 +218,12 @@ int func_tabl(TFun f, double xn, double xk, double h, int type,
 	return n;
 }
 
+/*
+ * ищет наименьшее и наибольшее значение функции в таблице
+ * pres, pok - массивы значений и признаков ОДЗ, n - число точек
+ * pmin, pmax - адреса для минимума и максимума
+ * возвращает число точек, входящих в ОДЗ
+ */
 int func_minmax(double *pres, int *pok, int n, double *pmin, double *pmax) {
 	int k = 0; /* хорошие точки */
 	int i = 0; /* счётчик для цикла */
@@ -238,6 +244,11 @@ int func_minmax(double *pres, int *pok, int n, double *pmin, double *pmax) {
 	return k;
 }
 
+/*
+ * переводит значение функции в номер столбца для графика
+ * y - значение, ymin и ymax - границы значений на графике
+ * возвращает номер столбца от 0 до WIDTH - 1
+ */
 int func_col(double y, double ymin, double ymax) {
 	if (ymax == ymin)
 		return 0;
