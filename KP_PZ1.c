@@ -10,6 +10,8 @@
 #include <stdio.h>
 #include <locale.h>
 #include <math.h>
+#include <stdlib.h>
+#include <time.h>
 
 #define N_MAX 100 /* мак число строк в таблице */
 #define WIDTH 60 /* ширина графика в символах */
@@ -25,6 +27,7 @@ int func_tabl(TFun f, double xn, double xk, double h, int type,
 int func_minmax(double *pres, int *pok, int n, double *pmin, double *pmax);
 int func_col(double y, double ymin, double ymax);
 void func_set(TFun f, double a, double b, double *px, int n, double *pres, int *pok);
+double func_rand(double xmin, double xmax);
 
 /* главная функция, выводит меню, вводит данные и выводит результаты */
 int main(void) {
@@ -46,6 +49,7 @@ int main(void) {
 
 	setlocale(LC_ALL, "RUS");
 	setlocale(LC_NUMERIC, "C");
+	srand(time(NULL));
 	printf("Дробные числа вводите через точку, например: 0.5 \n");
 	printf("Введите два параметра a и b функции Y: ");
 	scanf("%lf %lf", &a, &b);
@@ -200,6 +204,35 @@ int main(void) {
 				}
 			}
 			break;
+		case 8:                         /* случайные иксы */
+			printf("Какую функцию считать?\n");
+			printf("1. Y\n");
+			printf("2. V\n");
+			printf("Ваш выбор: ");
+			scanf("%d", &fn);
+			printf("Сколько будет x? ");
+			scanf("%d", &n);
+			if (n < 1 || n > N_MAX) {
+				printf("Неверное количество\n");
+			} else {
+				printf("Введите xmin и xmax: ");
+				scanf("%lf %lf", &xn, &xk);
+				for (i = 0; i < n; i++) {
+					mas_x[i] = func_rand(xn, xk);
+				}
+				if (fn == 1)
+					func_set(func_y, a, b, mas_x, n, mas_res, mas_ok);
+				else
+					func_set(func_v, a, b, mas_x, n, mas_res, mas_ok);
+				printf(" |    x     |    f(x)   | \n");
+				for (i = 0; i < n; i++) {
+					if (mas_ok[i] == 1)
+						printf(" | %8.3lf | %11.4lf | \n", mas_x[i], mas_res[i]);
+					else
+						printf(" | %8.3lf | %11s | \n", mas_x[i], "вне ОДЗ");
+				}
+			}
+				break;
 
 		case 9:                        /* выход */
 			printf("Работа завершена\n");
@@ -323,4 +356,6 @@ void func_set(TFun f, double a, double b, double *px, int n, double *pres, int *
 	}
 }
 
-	 
+double func_rand(double xmin, double xmax) {
+	return xmin + (xmax - xmin) * rand() / RAND_MAX;
+}
