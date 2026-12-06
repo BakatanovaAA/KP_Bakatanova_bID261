@@ -15,7 +15,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="KP_PZ1.c">
+    <ClCompile Include="KP_PZ1-3.c">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
   </ItemGroup>
