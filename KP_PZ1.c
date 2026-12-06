@@ -41,7 +41,7 @@ int main(void) {
 	scanf("%lf %lf", &a, &b);
 	do {
 		printf("\nМЕНЮ\n");
-		printf("1. Значение Y(х)\n");
+		printf("1. Значение Y(x)\n");
 		printf("2. Значение V(x)\n");
 		printf("3. Таблица Y(x)\n");
 		printf("4. Таблица V(x)\n");
@@ -52,7 +52,7 @@ int main(void) {
 		switch (choice) {
 		case 1:                        /* Y в точке */
 			printf("Введите x: ");
-			scanf(" %lf", &x);
+			scanf("%lf", &x);
 			if (func_y(x, a, b, &res) == 1) {
 				printf("Y(%.4lf) = %.4lf\n", x, res);
 			} else {
@@ -159,11 +159,11 @@ int func_v(double x, double a, double b, double *pv) {
  * возвращает количество посчитанных точек
  */
 int func_tabl(TFun f, double xn, double xk, double h, int type,
-	double a, double b, double* px, double* pres, int* pok) {
+	double a, double b, double *px, double *pres, int *pok) {
 	int n = 0; /* число посчитанных точек */
 	double x; /* текущий аргумент */
 	double x_end; /* граница, до которой идёт цикл */
-	if (h <= 0)
+	if (h <= 0 || type < 1 || type > 4)
 		return 0;
 	x = xn;
 	if (type == 1 || type == 3)
